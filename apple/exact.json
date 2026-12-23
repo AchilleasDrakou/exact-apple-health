@@ -1,6 +1,6 @@
 {
   "kind": "implementation",
-  "implements": "exact-apple-health@^1.0",
+  "implements": "exact-apple-health@^0.1",
   "platform": "apple",
   "targets": [
     "ios"
