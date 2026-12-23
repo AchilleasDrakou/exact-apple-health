@@ -45,6 +45,16 @@ extension AHType {
     }
   }
 
+  /// What a request to read must name. HealthKit raises an exception when one of these two is asked
+  /// for without the type it belongs to.
+  var readRequest: [HKObjectType] {
+    switch kind {
+    case .heartbeat: return permissions + [HKQuantityType(.heartRateVariabilitySDNN)]
+    case .routes: return permissions + [HKObjectType.workoutType()]
+    default: return permissions
+    }
+  }
+
   /// The metadata key that holds a quantity's category.
   fileprivate var categoryKey: String? {
     switch word {

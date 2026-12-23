@@ -5,10 +5,11 @@ import HealthKit
 ///
 /// HealthKit answers several mistakes with an Objective-C exception, which Swift cannot catch: a
 /// unit or a statistics option that does not fit the type, a correlation in a permission request, a
-/// request without its usage text, a second run of one query. Each is ruled out before HealthKit is
-/// called.
+/// request without its usage text, a type asked for without the type it belongs to, a second run of one
+/// query. Each is ruled out before HealthKit is called.
 struct HealthKitStore: AHStore {
   private let store = HKHealthStore()
+  private static let sheet = Sheet()
 
   var available: Bool { HKHealthStore.isHealthDataAvailable() }
 
@@ -18,7 +19,7 @@ struct HealthKitStore: AHStore {
     try Self.requireUsageText("NSHealthShareUsageDescription")
     do {
       let status = try await store.statusForAuthorizationRequest(
-        toShare: [], read: Set(type.permissions))
+        toShare: [], read: Set(type.readRequest))
       switch status {
       case .shouldRequest: return .prompt
       case .unnecessary: return .asked
@@ -36,12 +37,21 @@ struct HealthKitStore: AHStore {
   }
 
   func request(read: [AHType], write: [AHType]) async throws {
-    let reads = Set(read.flatMap(\.permissions))
+    let reads = Set(read.flatMap(\.readRequest))
     let writes = Set(write.flatMap(\.permissions).compactMap { $0 as? HKSampleType })
     if !reads.isEmpty { try Self.requireUsageText("NSHealthShareUsageDescription") }
     if !writes.isEmpty { try Self.requireUsageText("NSHealthUpdateUsageDescription") }
     do {
-      try await store.requestAuthorization(toShare: writes, read: reads)
+      let status = try await store.statusForAuthorizationRequest(toShare: writes, read: reads)
+      if status == .unnecessary { return }
+      try await Self.sheet.waitUntilClosed()
+      do {
+        try await store.requestAuthorization(toShare: writes, read: reads)
+      } catch {
+        await Self.sheet.answered()
+        throw error
+      }
+      await Self.sheet.answered()
     } catch {
       throw AHFailure(health: error)
     }
@@ -349,6 +359,18 @@ struct HealthKitStore: AHStore {
     return { [store] in
       for query in queries { store.stop(query) }
     }
+  }
+}
+
+/// HealthKit answers a permission request while its sheet is still closing. A request made in that
+/// moment shows nothing, or an empty sheet, and is never answered.
+private actor Sheet {
+  private var closed: ContinuousClock.Instant?
+
+  func answered() { closed = .now + .seconds(1) }
+
+  func waitUntilClosed() async throws {
+    if let closed { try await Task.sleep(until: closed, clock: .continuous) }
   }
 }
 

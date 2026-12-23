@@ -41,7 +41,9 @@ healthStatus(read, write?) -> HealthStatus
 requestHealthAuthorization(read, write?) -> HealthStatus
 ```
 
-`healthStatus` never shows anything. `requestHealthAuthorization` shows Apple's sheet when there is something new to ask, then answers with the new status.
+`healthStatus` never shows anything. `requestHealthAuthorization` shows Apple's sheet when there is something new to ask, then answers with the new status. HealthKit answers before its sheet has closed, so a second request right after the first waits up to a second.
+
+**Blood pressure on iOS 26.5.** Apple's sheet leaves blood pressure out and reports no error ([Apple forum](https://developer.apple.com/forums/thread/825866)). The status then stays `prompt`. A person can turn it on in the Health app. iOS 27.1 offers it again.
 
 `HealthStatus`:
 
@@ -91,7 +93,7 @@ healthStatistics(type, start, end | date, zone?, interval?, unit?, includeManual
 - Every bucket is present. An empty one has `value` none. With `date` and no `interval` there is always exactly one bucket, so `buckets[0]` is safe to read once the call has succeeded.
 - The average is HealthKit's own. For heart rate, resting heart rate and walking heart rate it is weighted by time, so it can differ from the plain mean of the samples. For a plain mean, read `healthSamples`.
 - `latest` has no time with it. When you need the time, use `healthSamples` with `order: "newest", limit: 1`.
-- Bucket edges are ours and HealthKit is asked for those edges. If a range is not a whole number of seconds, the last edge is asked for rounded up to the next second. Edge n is `start` plus n units, so months from 31 January give 28 or 29 February, 31 March, 30 April. The last bucket stops at `end`.
+- Bucket edges are ours and HealthKit is asked for those edges. It splits a sample that crosses an edge by time: 200 steps from 15 minutes before to 5 minutes after give 150 and 50. If a range is not a whole number of seconds, the last edge is asked for rounded up to the next second. Edge n is `start` plus n units, so months from 31 January give 28 or 29 February, 31 March, 30 April. The last bucket stops at `end`.
 - For several local days, pass the first day's start and the last day's end with `interval: "P1D"`. A `date` answer's one bucket gives you that day's `start` and `end`.
 - `P1D` and longer follow the calendar in `zone`. The shorter ones are fixed lengths of time.
 - At most 400 buckets, else `too-large`.
@@ -241,7 +243,7 @@ A sample to save has `type`, `start`, and, only where they apply, `end`, `value`
 - `insulin` needs `category` `basal` or `bolus`. `sleep` needs a stage.
 - `bloodPressure` needs both `parts`. `food` needs `name` and at least one part.
 - Set `manual: true` when a person typed the number in.
-- Give `syncId` and `syncVersion` for anything you may send twice. HealthKit replaces a sample with the same id when the version is **higher**, so raise the version on each retry. `syncVersion` is a whole number. Give both or neither.
+- Give `syncId` and `syncVersion` for anything you may send twice. HealthKit replaces your earlier sample with the same id when the version is the same or higher. A lower version changes nothing, and the save still answers an id. `syncVersion` is a whole number. Give both or neither.
 - A sample that is longer or shorter than HealthKit allows for its type is `invalid`.
 - `metadata` takes your own keys with text values. Keys that start with `HK` are refused, because the fields above cover the ones that matter.
 - `energy` is kcal, `distance` is metres. `distance` is for walking, running, hiking, cycling, hand cycling and swimming. For others it is `invalid`, since we have no matching distance type to save it as.
@@ -467,11 +469,14 @@ Other types:
 | `sleep` | yes | `healthSleep`, `healthSamples`, `healthChanges` | yes |
 | `bloodPressure` | yes | `healthSamples`, `healthChanges` | yes |
 | `food` | ask for its nutrients | `healthSamples`, `healthChanges` | yes, ask for its nutrients |
-| `electrocardiogram`, `heartbeat` | yes | `healthSamples`, `healthSeries`, `healthChanges` | no |
+| `electrocardiogram` | yes | `healthSamples`, `healthSeries`, `healthChanges` | no |
+| `heartbeat` | yes, asks for `heartRateVariability` too | `healthSamples`, `healthSeries`, `healthChanges` | no |
 | `workouts` | yes | `healthWorkouts`, `healthChanges` | `saveHealthWorkout` |
-| `workoutRoutes` | yes | `healthRoute` | no |
+| `workoutRoutes` | yes, asks for `workouts` too | `healthRoute` | no |
 | `activityRings` | yes | `healthActivityRings` | no |
 | `birthDate`, `sex`, `bloodType` | yes | `healthProfile` | no |
+
+HealthKit does not let an app ask for `heartbeat` or `workoutRoutes` alone, so the module adds the type each belongs to and Apple's sheet lists both.
 
 `bloodPressureSystolic` and `bloodPressureDiastolic` work in `healthStatistics`, `healthSamples` and `healthChanges`. Ask for them as `bloodPressure`.
 
@@ -527,8 +532,5 @@ Read in source, not taken from memory. HealthKit headers from the iOS 26.5 and 2
 Not verified on a device yet:
 
 - that HealthKit's totals count a phone and a watch once, as we rely on
-- how HealthKit splits a sample that crosses a bucket edge
-- what saving the same `syncVersion` twice does
-- that deletions are still reported when `start` was given
 - which parts of a `food` you can see when only some nutrients were asked for
 - whether an older workout without statistics always has a saved total
