@@ -4,6 +4,10 @@ Apple Health (HealthKit) for apps built with [Exact](https://github.com/expo/exa
 
 This is **not** an official Expo or Apple package. iOS only, iOS 17 or later.
 
+> **Tested in iOS simulators only. It has not run on a real iPhone yet.**
+>
+> **Exact 3 needs a signing fix first.** Exact 3 does not sign apps for HealthKit yet ([expo/exact#7525](https://github.com/expo/exact/issues/7525)), so every Health request fails there unless you sign the app yourself. Exact 2 works as it is.
+
 - [docs/API.md](docs/API.md) has every name, value and rule.
 - [docs/PARITY.md](docs/PARITY.md) compares it with react-native-health, row by row, and names the check behind each row.
 
@@ -34,6 +38,8 @@ Add your own sentences to `strings/en.json`:
   "purpose.healthWrite": "Why the app saves health data."
 }
 ```
+
+Write a full sentence for each. HealthKit ends the app when the text is only a word like "Probe".
 
 The build signs the HealthKit entitlement from the grant.
 
