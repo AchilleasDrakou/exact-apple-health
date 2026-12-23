@@ -1,0 +1,13 @@
+{
+  "name": "Health Three",
+  "app": { "id": "dev.example.exactapplehealth3", "name": "Health Three" },
+  "packages": ["local/health"],
+  "grants": ["device.health-read", "device.health-write"],
+  "apple": {
+    "permissions": {
+      "NSHealthShareUsageDescription": "Reads back the test samples this app saved.",
+      "NSHealthUpdateUsageDescription": "Saves test samples dated 2019, then deletes them."
+    }
+  },
+  "host": { "ios": { "minimumOS": "17.0", "deviceFamily": ["iphone"] } }
+}

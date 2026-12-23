@@ -2,6 +2,7 @@
 // Every answer has a status. "ok" is the only one with data; message explains the rest.
 // Times are milliseconds since 1970. Dates are YYYY-MM-DD. Zones are IANA names.
 // An optional value that is none means no data. Zero is a recorded zero.
+// In Contract, leave out an optional argument you do not use. In TypeScript, pass null.
 type HealthTypeStatus = {
   type: string,
   read: string,

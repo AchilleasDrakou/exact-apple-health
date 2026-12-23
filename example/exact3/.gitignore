@@ -1,0 +1,8 @@
+/modules/
+/.exact/
+/node_modules/
+/bun.lock
+/dist/
+/app.contract.d.ts
+/.env.local
+/.vscode/

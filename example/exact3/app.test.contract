@@ -1,0 +1,12 @@
+// Runs without Health, so it only proves that the app opens and that a refused
+// permission is shown.
+test "the app opens":
+  clock settle
+  expect text "summary" == "checks: 0 passed, 0 failed, 0 skipped"
+  expect text "state" == "ready"
+
+test "a refused request is shown":
+  fail call "requestHealthAuthorization" as unavailable times 1
+  tap "step-ask"
+  clock data
+  expect tree has "request"

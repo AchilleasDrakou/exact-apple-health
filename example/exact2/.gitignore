@@ -7,7 +7,8 @@
 /dist.*
 # Written by `exact new . --update`; they name your local Exact checkout.
 /exact.mjs
-/AGENTS.md
-/CLAUDE.md
+/*.md
+!/README.md
+!/E2E.md
 /.vscode/
 /exact-apple-health.tgz

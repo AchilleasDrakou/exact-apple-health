@@ -1,0 +1,118 @@
+// The checks run in app.ts. Contract owns what TypeScript cannot reach: the
+// permission request, the change stream and a call that is let go.
+use { requestHealthAuthorization, healthChanged, healthStatistics, HealthStatus, HealthNotice, HealthStatistics } from "local/health"
+
+type Line = {
+  id: string,
+  text: string,
+}
+
+type Report = {
+  passed: number,
+  failed: number,
+  skipped: number,
+  lines: Line[],
+  cursor: string,
+}
+
+component App:
+  state step = ""
+  state cursor = ""
+  state expected = ""
+  state heard = false
+  state racing = false
+  state raced = ""
+
+  mutation asked as shape HealthStatus then checkAsked
+  mutation before as shape Report
+  mutation permission as shape Report
+  mutation written as shape Report
+  mutation compared as shape Report then keepCursor
+  mutation changed as shape Report
+  mutation cleaned as shape Report
+  mutation slow as shape HealthStatistics
+
+  resource notice = healthChanged() as shape HealthNotice else empty()
+
+  derive blank = Report(passed=0, failed=0, skipped=0, lines=[], cursor="")
+  derive reports = [before ?? blank, permission ?? blank, written ?? blank, compared ?? blank, changed ?? blank, cleaned ?? blank]
+  derive refused = (changed ?? blank).skipped > 0
+  derive noticed = expected == "" ? "not run" : refused ? "skipped, no write access" : heard ? `pass: ${expected}` : `waiting for ${expected}, last was ${notice.type}`
+  derive slowStatus = match slow { case some(answer) => answer.status, case none => "no answer" }
+  derive slowBuckets = match slow { case some(answer) => answer.buckets.length, case none => 0 }
+  // The year has 365 buckets and is let go. Only the one day after it may answer.
+  derive letGo = raced == "" ? "not run" : raced == "waiting" || pending(slow) ? "waiting" : slowStatus == "ok" && slowBuckets == 1 ? `pass: ${raced}` : `FAIL: ${raced}, ${slowStatus}, ${slowBuckets} buckets`
+  derive extra = (noticed.startsWith("pass") ? 1 : 0) + (letGo.startsWith("pass") ? 1 : 0)
+  derive passed = sum(reports.map(r => r.passed)) + extra
+  derive failedCount = sum(reports.map(r => r.failed)) + (letGo.startsWith("FAIL") ? 1 : 0)
+  derive skipped = sum(reports.map(r => r.skipped))
+  derive request = match asked { case some(answer) => `${answer.status} ${answer.state} ${answer.message ?? ""}`, case none => "not run" }
+  derive refusal = match failure(asked) { case some(f) => `refused: ${f.code} ${f.message}`, case none => "" }
+  derive running = pending(asked) || pending(before) || pending(permission) || pending(written) || pending(compared) || pending(changed) || pending(cleaned) || racing || pending(slow)
+
+  action runBefore:
+    step = "before"
+    send before = checkBefore()
+  action ask:
+    step = "ask"
+    send asked = requestHealthAuthorization(
+      read=["steps", "water", "weight", "heartRate", "bloodPressure", "protein", "dietaryEnergy", "mindfulMinutes", "sleep", "workouts", "workoutRoutes", "activeEnergy", "distance", "electrocardiogram", "heartbeat", "activityRings", "birthDate", "sex", "bloodType"],
+      write=["steps", "water", "weight", "heartRate", "bloodPressure", "protein", "dietaryEnergy", "mindfulMinutes", "sleep", "workouts", "activeEnergy", "distance"]
+    )
+  action checkAsked:
+    send permission = checkPermission()
+  action write:
+    step = "write"
+    send written = writeSamples()
+  action read:
+    step = "read"
+    send compared = readSamples()
+  action keepCursor:
+    cursor = compared?.cursor ?? ""
+  action change:
+    step = "change"
+    // HealthKit also speaks once when a type is first watched, so save a type
+    // other than the last one named.
+    let next = notice.type == "water" ? "weight" : "water"
+    expected = next
+    heard = false
+    send changed = saveOne(next)
+  action hear:
+    heard = true
+  action drop:
+    step = "let go"
+    racing = true
+    raced = "waiting"
+    send slow = healthStatistics(type="steps", start=1546300800000, end=1577836800000, zone="Europe/Paris", interval="P1D")
+  action replaceSlow:
+    racing = false
+    raced = pending(slow) ? "let go while it ran" : "it had already answered"
+    send slow = healthStatistics(type="steps", date="2019-04-10", zone="Europe/Paris")
+  action cleanUp:
+    step = "clean up"
+    send cleaned = removeSamples(cursor)
+
+  // Later notices name other types, so the first match is kept.
+  task listen when expected != "" && notice.type == expected && !heard:
+    after(1, hear)
+  task race when racing:
+    after(1, replaceSlow)
+
+  view:
+    column(width="100%", height="100%", box-sizing="border-box", padding-top="env(safe-area-inset-top)", padding-bottom="env(safe-area-inset-bottom)", padding-left=16, padding-right=16, gap=8):
+      text(`checks: ${passed} passed, ${failedCount} failed, ${skipped} skipped`, font-size=17, font-weight=700, testId="summary")
+      text((running ? `running ${step}` : step == "" ? "ready" : `finished ${step}`), testId="state")
+      row(gap=8, flex-wrap="wrap"):
+        button("Before", press=runBefore, disabled=running, testId="step-before")
+        button("Ask", press=ask, disabled=running, testId="step-ask")
+        button("Write", press=write, disabled=running, testId="step-write")
+        button("Read", press=read, disabled=running, testId="step-read")
+        button("Change", press=change, disabled=running, testId="step-change")
+        button("Let go", press=drop, disabled=running, testId="step-let-go")
+        button("Clean up", press=cleanUp, disabled=running, testId="step-clean-up")
+      text(`request: ${refusal == "" ? request : refusal}`, font-size=13, testId="request")
+      text(`change notice: ${noticed}`, font-size=13, testId="notice")
+      text(`let go: ${letGo}`, font-size=13, testId="dropped")
+      column(flex=1, min-height=0, overflow-y="auto", gap=4, testId="lines"):
+        for line in reports.map(r => r.lines.slice(0, 64)).flat() key=line.id:
+          text(line.text, font-size=13, testId=line.id)
