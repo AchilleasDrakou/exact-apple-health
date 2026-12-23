@@ -38,11 +38,11 @@ For the Today screen add `--epoch now`: the driver's clock starts on 2026-01-01 
 
 ## Permission sheet variants
 
-Each needs a fresh install (delete the app, then run it again). If the sheet does not appear, erase the simulator.
+Each needs a fresh install (delete the app, then run it again). Wait about 10 seconds after installing: Apple clears the old answers a few seconds late, and an app that asks before then gets them back without a sheet. If the sheet does not appear, erase the simulator.
 
 ### Allow all ("Turn On All", then Allow)
 
-- Every line says `pass`: `checks: 126 passed, 0 failed, 0 skipped` (ask 18, write 31, read 61, clean up 16).
+- Every line says `pass`: `checks: 130 passed, 0 failed, 0 skipped` (ask 18, write 31, read 65, clean up 16).
 
 ### Deny all (leave every switch off, then Allow)
 

@@ -94,6 +94,8 @@ async function allSamples(type: HealthSamplesOptions['type'], range: { start: nu
   } while (after !== undefined);
   return found;
 }
+const sources = (samples: HealthSample[]) =>
+  [...new Set(samples.map((s) => `${s.source} ${s.apple?.sourceBundleId}`))].join(', ') || 'no data';
 const ours = (samples: HealthSample[]) => samples.filter((s) => s.syncId?.startsWith(K.SYNC));
 const day = (type: HealthSamplesOptions['type'], date: string, unit?: string) =>
   healthSamples({ type, date, zone: K.ZONE, unit }).then((p) => ours(p.samples));
@@ -318,6 +320,18 @@ async function read(run: Run) {
     (await night()).sessions[0]?.stages.map((s) => s.stage).join(', ') ?? 'no data',
   );
 
+  const rawSleep = async () => ours((await healthSamples({ type: 'sleep', ...K.EXPECT_RAW_SLEEP.range, zone })).samples);
+  await needs(run, can, ['sleep'], 'sleep-raw', 'raw sleep: stage, start and end', K.EXPECT_RAW_SLEEP.samples, async () =>
+    (await rawSleep()).map((s) => `${s.category} ${utc(s.start)} to ${utc(s.end)}`).join(', ') || 'no data',
+  );
+  await needs(run, can, ['sleep'], 'sleep-source', 'raw sleep: source', K.EXPECT_SOURCE, async () => sources(await rawSleep()));
+
+  await needs(run, can, ['heartRate'], 'heart-raw', 'raw heart rate: value and time', K.EXPECT_HEART.raw, async () =>
+    (await day('heartRate', '2019-04-10')).map((s) => `${num(s.value)} at ${utc(s.start)}`).join(', ') || 'no data',
+  );
+  await needs(run, can, ['heartRate'], 'heart-source', 'raw heart rate: source', K.EXPECT_SOURCE, async () =>
+    sources(await day('heartRate', '2019-04-10')),
+  );
   await needs(run, can, ['heartRate'], 'heart', 'heart rate samples', K.EXPECT_HEART.samples, async () =>
     list((await day('heartRate', '2019-04-10')).map((s) => s.value)),
   );

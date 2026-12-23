@@ -76,11 +76,29 @@ export const EXPECT_SLEEP = {
   minutes: 'asleep 465, core 315, deep 60, rem 30, unspecified 60, awake 15, inBed 500',
   stages: 'core, deep, rem, awake, core, unspecified',
 };
+// The raw samples from noon the day before to the end of the day, in UTC.
+export const EXPECT_RAW_SLEEP = {
+  range: { start: cest(4, 9, 12), end: cest(4, 11, 0) },
+  samples: [
+    'inBed 2019-04-09T20:45 to 2019-04-10T05:05',
+    'core 2019-04-09T21:00 to 2019-04-09T23:00',
+    'deep 2019-04-09T23:00 to 2019-04-10T00:00',
+    'rem 2019-04-10T00:00 to 2019-04-10T00:30',
+    'awake 2019-04-10T00:30 to 2019-04-10T00:45',
+    'core 2019-04-10T00:45 to 2019-04-10T04:00',
+    'unspecified 2019-04-10T04:00 to 2019-04-10T05:00',
+  ].join(', '),
+};
+export const EXPECT_SOURCE = `Exact Health Example ${APP_ID}`;
 
 const heart = (id: string, start: number, value: number) =>
   sample(`heart.${id}`, 'heartRate', start, { value, unit: 'count/min' });
 export const HEART = [heart('a', cest(4, 10, 8), 60), heart('b', cest(4, 10, 9), 70), heart('c', cest(4, 10, 10), 80)];
-export const EXPECT_HEART = { samples: '60, 70, 80', minMaxLatest: '60, 80, 80' }; // the average is time weighted, not checked
+export const EXPECT_HEART = {
+  samples: '60, 70, 80',
+  raw: '60 at 2019-04-10T06:00, 70 at 2019-04-10T07:00, 80 at 2019-04-10T08:00',
+  minMaxLatest: '60, 80, 80', // the average is time weighted, not checked
+};
 
 export const ENERGY = [
   sample('energy.a', 'activeEnergy', cest(4, 10, 9), { end: cest(4, 10, 9, 30), value: 150, unit: 'kcal' }),
