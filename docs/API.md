@@ -41,7 +41,7 @@ healthStatus(read, write?) -> HealthStatus
 requestHealthAuthorization(read, write?) -> HealthStatus
 ```
 
-`healthStatus` never shows anything. `requestHealthAuthorization` shows Apple's sheet when there is something new to ask, then answers with the new status. HealthKit answers before its sheet has closed, so a second request right after the first waits up to a second.
+`healthStatus` never shows anything. `requestHealthAuthorization` shows Apple's sheet when there is something new to ask, then answers with the new status. Requests take turns: one made while another is open waits until about a second after that one was answered, because HealthKit would never answer it.
 
 **Blood pressure on iOS 26.5.** Apple's sheet leaves blood pressure out and reports no error ([Apple forum](https://developer.apple.com/forums/thread/825866)). The status then stays `prompt`. A person can turn it on in the Health app. iOS 27.1 offers it again.
 
@@ -89,9 +89,10 @@ healthStatistics(type, start, end | date, zone?, interval?, unit?, includeManual
 
 - `interval` is `PT15M`, `PT30M`, `PT1H`, `P1D`, `P1W` or `P1M`. Leave it out for one bucket over the whole range.
 - `value` is the sum for quantities that add up (steps, energy, protein) and the average for the rest (heart rate, weight). `min`, `max` and `latest` are filled only for the rest.
-- HealthKit merges sources here, so a phone and a watch are not counted twice. **Use this for totals. Do not add up raw samples.**
+- HealthKit merges sources here, so one walk recorded by two sources is not counted twice. **Use this for totals. Do not add up raw samples.**
+- For quantities that add up, it merges by quarter hours of the clock. In a quarter where the source it prefers recorded anything, the other sources are left out. So 200 mL of water from one app and 300 mL from another in the same quarter count as one of the two. If people log food or water in more than one app, read `healthSamples`: it has every entry with its source. Seen in simulators with steps, active energy and water from two apps.
 - Every bucket is present. An empty one has `value` none. With `date` and no `interval` there is always exactly one bucket, so `buckets[0]` is safe to read once the call has succeeded.
-- The average is HealthKit's own. For heart rate, resting heart rate and walking heart rate it is weighted by time, so it can differ from the plain mean of the samples. For a plain mean, read `healthSamples`.
+- The average is HealthKit's own. HealthKit weights heart rate, resting heart rate and walking heart rate by time, according to its headers, so it can differ from the plain mean of the samples. In the simulator, three heart rate readings of one moment each gave the plain mean. For a plain mean, read `healthSamples`.
 - `latest` has no time with it. When you need the time, use `healthSamples` with `order: "newest", limit: 1`.
 - Bucket edges are ours and HealthKit is asked for those edges. It splits a sample that crosses an edge by time: 200 steps from 15 minutes before to 5 minutes after give 150 and 50. If a range is not a whole number of seconds, the last edge is asked for rounded up to the next second. Edge n is `start` plus n units, so months from 31 January give 28 or 29 February, 31 March, 30 April. The last bucket stops at `end`.
 - For several local days, pass the first day's start and the last day's end with `interval: "P1D"`. A `date` answer's one bucket gives you that day's `start` and `end`.
@@ -99,7 +100,7 @@ healthStatistics(type, start, end | date, zone?, interval?, unit?, includeManual
 - At most 400 buckets, else `too-large`.
 - `includeManual: false` leaves out what a source marked as typed in by hand. The default counts everything.
 - `mindfulMinutes` joins overlapping sessions first, so two apps recording one session count once. `standHours` counts hours with standing. Hours recorded as idle give 0, and no records give none.
-- In a limited window nothing before `since` is counted. A bucket that `since` cuts is a partial total.
+- In a limited window, what ended before `since` is not counted, not even what your own app saved, though `healthSamples` still gives you that. A bucket that `since` cuts is a partial total. A sample that crosses `since` counts whole in it.
 - Exact 2 also takes `apple.quantityType`, `apple.unit` and `apple.statistics` as `@exact/health` does. `apple.quantityType` is HealthKit's identifier, such as `HKQuantityTypeIdentifierHeartRate`. It wins over `type`, and the answer's `type` repeats it. `apple.statistics` picks what `value` holds: quantities that add up take only `cumulativeSum`, and one that does not fit the quantity is `invalid`. So is giving `unit` and a different `apple.unit`.
 
 ## Samples
@@ -128,6 +129,7 @@ healthSamples(type, start?, end? | date?, zone?, order?, limit?, after?, unit?, 
 - Without `start` or `end` that side is open. The latest value is `order: "newest", limit: 1`.
 - A sample is included if any part of it is in the range. One that crosses midnight is in both days, whole.
 - Two sources give two sets of samples. They are not merged.
+- `food` has only the parts you may read. A food with none of them is not listed.
 - `order` is `oldest` (default) or `newest`, by start.
 - `limit` is 1 to 1000, 100 by default. A page may be shorter than `limit` to stay small. Only `next` tells you whether there is more.
 
@@ -169,6 +171,7 @@ Whole sessions, never cut at midnight. A session belongs to the local date on wh
 - Without `sourceBundleId`, each session uses one source. Where sources overlap, one with stages wins if it saw at least three quarters of the longest one's sleep. Otherwise the longest wins. What only the losing source saw is left out.
 - Every minute is counted once. Where samples of one source overlap, awake wins, then deep, REM, core, unspecified.
 - Time in bed that spans two sessions counts on the one it overlaps most.
+- A night that a limited window's `since` cuts can be shorter than it was.
 - If there is only time in bed, `start` and `end` are the time in bed and `asleepMinutes` is none. We do not call that sleep.
 - Minutes are real elapsed time, so the night the clocks go back can be longer than the clock suggests.
 - The 60 minutes and the three quarters are this package's rules, not Apple's.
@@ -182,7 +185,7 @@ healthRoute(id, limit?, after?) -> HealthRoute
 
 - You get workouts that **start** in the range, so each is in one day only.
 - `duration` is seconds without pauses. `distance` is metres. `energy` is active kilocalories. The page repeats this as `durationUnit`, `distanceUnit` and `energyUnit`.
-- `distance` and `energy` come from the workout's statistics, or its saved total when it has none. `none` means not recorded. For `swimBikeRun` only the saved total is used, since its legs are different distances.
+- `distance` and `energy` come from the workout's statistics, or its saved total when it has none. `none` means not recorded. For `swimBikeRun` only the saved total is used, since its legs are different distances. They belong to the workout, so you get them even when `activeEnergy` or `distance` was refused or never asked for.
 - `activity` is HealthKit's name in lower camel case, `other` for one this version does not know. `apple.activityType` has the number then.
 - `events[]` is `type`, `start`, `end`. Types are `pause`, `resume`, `lap`, `marker`, `motionPaused`, `motionResumed`, `segment`, `pauseOrResumeRequest`.
 - Also `indoor`, `zone`, `manual`, `source`, `syncId`, `metadata`, `apple.sourceBundleId`, `apple.device`.
@@ -203,7 +206,7 @@ New and deleted data since last time, for one type. This is the one to use for s
 3. Store `next` together with your data. If `more` is true, call again with `after: next`.
 4. Later, call with the stored `next`.
 
-- `next` is opaque and belongs to this app on this device. Keep it as text.
+- `next` is opaque and belongs to this app on this device. Keep it as text. Do not carry it to another device: in the simulator, HealthKit accepted an anchor that its store never gave out, and answered with nothing instead of `cursor-stale`.
 - You get data with any part at or after `start`, or for `workouts` the ones that start at or after it. `start` is remembered inside `next`. Giving both `after` and `start` is `invalid`.
 - `deleted` may name ids you never saw. Ignore those.
 - `cursor-stale` means `next` cannot be used: damaged, for another type, or refused by HealthKit. Start again without `after`.
@@ -296,14 +299,14 @@ The same word on both lines.
 
 **Exact 2** fails the call. `message` starts with the word, then says more. For `requestHealthAuthorization` and `cursor-stale` it is only the word, as in `@exact/health`. In TypeScript `error.code` is the name and `error.apple.status` the bare word. In Contract use `failure(x)`.
 
-**Exact 3** always answers. `status` is `ok` or the word, `message` says more, lists are empty and values none. This is because Exact 3 does not pass a module's own error codes to the app.
+**Exact 3** always answers. `status` is `ok` or the word, `message` says more, lists are empty, values none and `available` false. Look at `status` first. This is because Exact 3 does not pass a module's own error codes to the app.
 
 An app can also be refused by Exact before we are called, for example when a grant is missing.
 
 ## Watching for changes
 
 - **Exact 2.** The reads are live, except `healthRoute` and `healthSeries`. While one is on screen, it is asked again when Health changes, at most four times a second, and when the app returns to the front. HealthKit reports no changes for `healthActivityRings` and `healthProfile`: rings are asked again when anything else being watched changes, and both when the app returns to the front.
-- **Exact 3.** `healthChanged` is a stream in Contract. It names a `type` you have read since the app opened. Read again when it speaks.
+- **Exact 3.** `healthChanged` is a stream in Contract. It names a `type` you have read since the app opened. Read again when it speaks. The first notice for a type can come without a change.
 - **In the background: not yet.** HealthKit can wake an app, but the app has to set up its own observer each time it launches, and neither line gives a package or module a place to do that. We offer no switch that would look as if it worked. Call `healthChanges` when the app opens.
 
 ## Threads and cancelling
@@ -374,8 +377,10 @@ component App:
   mutation asked as shape HealthStatus
   resource changed = healthChanged() as shape HealthNotice else empty()
   action ask:
-    send asked = requestHealthAuthorization(read=["steps", "sleep"], write=none)
+    send asked = requestHealthAuthorization(read=["steps", "sleep"])
 ```
+
+Leave out an optional argument you do not use; `write=none` does not compile. A read cannot be a `resource`: send it from a `mutation`, or call it from `app.ts`.
 
 ### Exact 3, TypeScript
 
@@ -484,7 +489,7 @@ Workout activities: `americanFootball`, `archery`, `australianFootball`, `badmin
 
 ## Coming from react-native-health
 
-Compared with version 1.19.0. Every one of its 91 methods is here.
+Compared with version 1.19.0. All 91 of its methods are listed.
 
 | react-native-health | Here |
 |---|---|
@@ -529,8 +534,9 @@ Changed on purpose, or left out:
 
 Read in source, not taken from memory. HealthKit headers from the iOS 26.5 and 27.1 SDKs: `HKTypeIdentifiers.h` (types, units, minimum iOS), `HKHealthStore.h` (permissions, limited windows, deleting), `HKDefines.h` (errors), `HKStatistics.h` (sum and average rules), `HKQuantity.h` (exceptions), `HKCategoryValues.h` (sleep), `HKMetadata.h` (sync ids, zones, manual entry), `HKWorkout.h`, `HKWorkoutBuilder.h`, `HKAnchoredObjectQuery.h`. Exact 2: `packages/health`. Exact 3: `modules/AUTHORING.md`. react-native-health 1.19.0: its native source.
 
+All runs so far were in simulators, none on a real iPhone. [PARITY.md](PARITY.md) names the check behind each feature.
+
 Not verified on a device yet:
 
 - that HealthKit's totals count a phone and a watch once, as we rely on
-- which parts of a `food` you can see when only some nutrients were asked for
-- whether an older workout without statistics always has a saved total
+- whether an older workout without statistics always has a saved total. In the simulator, a workout saved with totals the old way had statistics of its own
