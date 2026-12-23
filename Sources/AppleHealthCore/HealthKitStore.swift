@@ -42,11 +42,13 @@ struct HealthKitStore: AHStore {
     if !reads.isEmpty { try Self.requireUsageText("NSHealthShareUsageDescription") }
     if !writes.isEmpty { try Self.requireUsageText("NSHealthUpdateUsageDescription") }
     do {
-      let status = try await store.statusForAuthorizationRequest(toShare: writes, read: reads)
-      if status == .unnecessary { return }
-      try await Self.sheet.waitUntilClosed()
+      guard try await needsSheet(reads, writes) else { return }
+      try await Self.sheet.waitForTurn()
       do {
-        try await store.requestAuthorization(toShare: writes, read: reads)
+        // The request we waited for may have asked for the same types.
+        if try await needsSheet(reads, writes) {
+          try await store.requestAuthorization(toShare: writes, read: reads)
+        }
       } catch {
         await Self.sheet.answered()
         throw error
@@ -55,6 +57,10 @@ struct HealthKitStore: AHStore {
     } catch {
       throw AHFailure(health: error)
     }
+  }
+
+  private func needsSheet(_ reads: Set<HKObjectType>, _ writes: Set<HKSampleType>) async throws -> Bool {
+    try await store.statusForAuthorizationRequest(toShare: writes, read: reads) != .unnecessary
   }
 
   func windows(_ types: [AHType]) async -> [String: Date] {
@@ -362,15 +368,20 @@ struct HealthKitStore: AHStore {
   }
 }
 
-/// HealthKit answers a permission request while its sheet is still closing. A request made in that
-/// moment shows nothing, or an empty sheet, and is never answered.
+/// Shows one permission sheet at a time. HealthKit never answers a request made while another sheet is
+/// open, or still closing, and it answers the first one before its sheet has closed.
 private actor Sheet {
-  private var closed: ContinuousClock.Instant?
+  private var isOpen = false
+  private var closed = ContinuousClock.now
 
-  func answered() { closed = .now + .seconds(1) }
+  func waitForTurn() async throws {
+    while isOpen || .now < closed { try await Task.sleep(for: .milliseconds(100)) }
+    isOpen = true
+  }
 
-  func waitUntilClosed() async throws {
-    if let closed { try await Task.sleep(until: closed, clock: .continuous) }
+  func answered() {
+    isOpen = false
+    closed = .now + .seconds(1)
   }
 }
 
