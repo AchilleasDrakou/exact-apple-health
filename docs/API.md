@@ -162,7 +162,7 @@ Whole sessions, never cut at midnight. A session belongs to the local date on wh
 | `stages[]` | `stage`, `start`, `end`, in order, not overlapping |
 | `zone`, `source`, `apple` | from the samples used |
 
-- A break of more than `gapMinutes` with nothing recorded by that source starts a new session. The default is 60, and 0 to 720 is allowed.
+- A break of more than `gapMinutes` with neither sleep nor awake time recorded by that source starts a new session. Time in bed does not bridge a break. The default is 60, and 0 to 720 is allowed.
 - `sourceBundleId` uses only that source, for time in bed too. It is the `apple.sourceBundleId` of a sample. If that source recorded nothing, `sessions` is empty.
 - Without `sourceBundleId`, each session uses one source. Where sources overlap, one with stages wins if it saw at least three quarters of the longest one's sleep. Otherwise the longest wins. What only the losing source saw is left out.
 - Every minute is counted once. Where samples of one source overlap, awake wins, then deep, REM, core, unspecified.
@@ -264,6 +264,8 @@ Answers stay under about 512 KB. Exact 2 refuses anything over 1 MiB, so a page 
 
 A `limit` outside its range is moved to the nearest one allowed.
 
+`healthSleep` reads at most 20,000 sleep samples, and `healthStatistics` at most 100,000 entries of `mindfulMinutes` or `standHours`. Past that the answer is `too-large`.
+
 ### Cursors
 
 - `after` that is `null`, `none` or left out means the first page. In TypeScript on Exact 2 the type is `string | undefined`, so write `after ?? undefined` for a stored `null`.
@@ -298,7 +300,7 @@ An app can also be refused by Exact before we are called, for example when a gra
 
 ## Watching for changes
 
-- **Exact 2.** The reads are live, except `healthRoute` and `healthSeries`. While one is on screen, it is asked again when Health changes, at most four times a second, and when the app returns to the front.
+- **Exact 2.** The reads are live, except `healthRoute` and `healthSeries`. While one is on screen, it is asked again when Health changes, at most four times a second, and when the app returns to the front. HealthKit reports no changes for `healthActivityRings` and `healthProfile`: rings are asked again when anything else being watched changes, and both when the app returns to the front.
 - **Exact 3.** `healthChanged` is a stream in Contract. It names a `type` you have read since the app opened. Read again when it speaks.
 - **In the background: not yet.** HealthKit can wake an app, but the app has to set up its own observer each time it launches, and neither line gives a package or module a place to do that. We offer no switch that would look as if it worked. Call `healthChanges` when the app opens.
 
@@ -395,7 +397,7 @@ export async function steps(date: string, zone: string): Promise<string> {
 
 **Exact 2.** Add the grant lines to `app.ts`: `device.health-read` and, to write, `device.health-write`, each with its purpose text. The build signs the HealthKit entitlement for them. If one file uses both this package and `@exact/health`, rename one set with `as`.
 
-**Exact 3.** Add `local/health` to `packages`, both grants to `grants`, and `NSHealthShareUsageDescription` and `NSHealthUpdateUsageDescription` to `apple.permissions` in `app.json`. A module has one set of grants, so an app that only reads must approve writing too, or delete the three write lines and `requires device.health-write` from its copy. Exact 3 does not sign the HealthKit entitlement for a module yet, so you must sign the app with it yourself. Set the app's minimum to iOS 17.
+**Exact 3.** Add `local/health` to `packages`, both grants to `grants`, and `NSHealthShareUsageDescription` and `NSHealthUpdateUsageDescription` to `apple.permissions` in `app.json`. A module has one set of grants, so an app that only reads must approve writing too, or delete the three write lines and `requires device.health-write` from its copy of `module.contract`, and `ios/Writes.swift`. Exact 3 does not sign the HealthKit entitlement for a module yet, so you must sign the app with it yourself. Set the app's minimum to iOS 17.
 
 ## Types and units
 
