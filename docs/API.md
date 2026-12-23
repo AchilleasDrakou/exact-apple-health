@@ -88,7 +88,9 @@ healthStatistics(type, start, end | date, zone?, interval?, unit?, includeManual
 - `interval` is `PT15M`, `PT30M`, `PT1H`, `P1D`, `P1W` or `P1M`. Leave it out for one bucket over the whole range.
 - `value` is the sum for quantities that add up (steps, energy, protein) and the average for the rest (heart rate, weight). `min`, `max` and `latest` are filled only for the rest.
 - HealthKit merges sources here, so a phone and a watch are not counted twice. **Use this for totals. Do not add up raw samples.**
-- Every bucket is present. An empty one has `value` none.
+- Every bucket is present. An empty one has `value` none. With `date` and no `interval` there is always exactly one bucket, so `buckets[0]` is safe to read once the call has succeeded.
+- The average is HealthKit's own. For heart rate, resting heart rate and walking heart rate it is weighted by time, so it can differ from the plain mean of the samples. For a plain mean, read `healthSamples`.
+- `latest` has no time with it. When you need the time, use `healthSamples` with `order: "newest", limit: 1`.
 - Bucket edges are ours and HealthKit is asked for those edges. If a range is not a whole number of seconds, the last edge is asked for rounded up to the next second. Edge n is `start` plus n units, so months from 31 January give 28 or 29 February, 31 March, 30 April. The last bucket stops at `end`.
 - For several local days, pass the first day's start and the last day's end with `interval: "P1D"`. A `date` answer's one bucket gives you that day's `start` and `end`.
 - `P1D` and longer follow the calendar in `zone`. The shorter ones are fixed lengths of time.
@@ -141,8 +143,10 @@ healthSamples(type, start?, end? | date?, zone?, order?, limit?, after?, unit?, 
 ## Sleep
 
 ```
-healthSleep(start, end | date, zone?) -> HealthSleep
+healthSleep(start, end | date, zone?, gapMinutes?, sourceBundleId?) -> HealthSleep
 ```
+
+This is a layer on top of the raw samples. For the samples themselves, with their stage, source, start and end, use `healthSamples` with type `sleep`. Use that when you need your own rules, or must match figures another app already shows.
 
 Whole sessions, never cut at midnight. A session belongs to the local date on which it **ends**, so `date` gives you the night you woke up from, plus naps that ended that day. With `start` and `end` you get the sessions that end in the range. At most 31 days, else `too-large`.
 
@@ -158,13 +162,14 @@ Whole sessions, never cut at midnight. A session belongs to the local date on wh
 | `stages[]` | `stage`, `start`, `end`, in order, not overlapping |
 | `zone`, `source`, `apple` | from the samples used |
 
-- A break of more than 60 minutes with nothing recorded by that source starts a new session.
-- Each session uses one source. Where sources overlap, one with stages wins if it saw at least three quarters of the longest one's sleep. Otherwise the longest wins. What only the losing source saw is left out.
+- A break of more than `gapMinutes` with nothing recorded by that source starts a new session. The default is 60, and 0 to 720 is allowed.
+- `sourceBundleId` uses only that source, for time in bed too. It is the `apple.sourceBundleId` of a sample. If that source recorded nothing, `sessions` is empty.
+- Without `sourceBundleId`, each session uses one source. Where sources overlap, one with stages wins if it saw at least three quarters of the longest one's sleep. Otherwise the longest wins. What only the losing source saw is left out.
 - Every minute is counted once. Where samples of one source overlap, awake wins, then deep, REM, core, unspecified.
 - Time in bed that spans two sessions counts on the one it overlaps most.
 - If there is only time in bed, `start` and `end` are the time in bed and `asleepMinutes` is none. We do not call that sleep.
 - Minutes are real elapsed time, so the night the clocks go back can be longer than the clock suggests.
-- The raw samples are in `healthSamples` with type `sleep`.
+- The 60 minutes and the three quarters are this package's rules, not Apple's.
 
 ## Workouts
 

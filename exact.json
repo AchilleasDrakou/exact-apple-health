@@ -348,7 +348,14 @@
         "start": "option<number>",
         "end": "option<number>",
         "date": "option<string>",
-        "zone": "option<string>"
+        "zone": "option<string>",
+        "gapMinutes": {
+          "type": "option<number>",
+          "min": 0,
+          "max": 720,
+          "default": 60
+        },
+        "sourceBundleId": "option<string>"
       },
       "answers": "HealthSleep",
       "substitute": {

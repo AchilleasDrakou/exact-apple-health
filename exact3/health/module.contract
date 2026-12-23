@@ -286,7 +286,7 @@ module:
   present requestHealthAuthorization(read: string[], write: string[]?) -> HealthStatus
   async healthStatistics(type: string, start: number?, end: number?, date: string?, zone: string?, interval: string?, unit: string?, includeManual: bool?) -> HealthStatistics
   async healthSamples(type: string, start: number?, end: number?, date: string?, zone: string?, order: string?, limit: number?, after: string?, unit: string?, includeManual: bool?, metadata: bool?) -> HealthSamplePage
-  async healthSleep(start: number?, end: number?, date: string?, zone: string?) -> HealthSleep
+  async healthSleep(start: number?, end: number?, date: string?, zone: string?, gapMinutes: number?, sourceBundleId: string?) -> HealthSleep
   async healthWorkouts(start: number?, end: number?, date: string?, zone: string?, order: string?, limit: number?, after: string?, includeManual: bool?, metadata: bool?) -> HealthWorkoutPage
   async healthChanges(type: string, after: string?, start: number?, limit: number?, unit: string?, metadata: bool?) -> HealthChanges
   async healthRoute(id: string, limit: number?, after: string?) -> HealthRoute
