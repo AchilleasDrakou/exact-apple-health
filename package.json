@@ -1,0 +1,25 @@
+{
+  "name": "exact-apple-health",
+  "version": "1.0.0",
+  "description": "Apple Health for Exact: totals, samples, sleep, workouts, changes and writes from HealthKit, with typed units and errors.",
+  "license": "MIT",
+  "keywords": [
+    "exact",
+    "healthkit",
+    "apple-health",
+    "ios"
+  ],
+  "exports": {
+    ".": "./exact.json",
+    "./apple": "./apple/exact.json"
+  },
+  "files": [
+    "exact.json",
+    "apple",
+    "Sources/AppleHealthCore",
+    "exact3",
+    "docs",
+    "LICENSE",
+    "NOTICE"
+  ]
+}

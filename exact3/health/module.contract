@@ -1,0 +1,299 @@
+// Apple Health for Exact. See docs/API.md for every name, value and rule.
+// Every answer has a status. "ok" is the only one with data; message explains the rest.
+// Times are milliseconds since 1970. Dates are YYYY-MM-DD. Zones are IANA names.
+// An optional value that is none means no data. Zero is a recorded zero.
+type HealthTypeStatus = {
+  type: string,
+  read: string,
+  since: number?,
+  complete: bool,
+}
+
+type HealthWriteStatus = {
+  type: string,
+  write: string,
+}
+
+type HealthStatus = {
+  status: string,
+  message: string?,
+  available: bool,
+  state: string,
+  types: HealthTypeStatus[],
+  writes: HealthWriteStatus[],
+}
+
+type HealthBucket = {
+  start: number,
+  end: number,
+  value: number?,
+  min: number?,
+  max: number?,
+  latest: number?,
+}
+
+type HealthStatistics = {
+  status: string,
+  message: string?,
+  type: string,
+  unit: string,
+  zone: string,
+  since: number?,
+  complete: bool,
+  buckets: HealthBucket[],
+}
+
+type HealthPart = {
+  type: string,
+  value: number,
+  unit: string,
+}
+
+type HealthMetadata = {
+  key: string,
+  value: string,
+}
+
+type AppleHealthSample = {
+  sourceBundleId: string?,
+  device: string?,
+}
+
+type HealthSample = {
+  id: string,
+  start: number,
+  end: number,
+  value: number?,
+  category: string?,
+  name: string?,
+  parts: HealthPart[],
+  zone: string?,
+  manual: bool,
+  source: string?,
+  syncId: string?,
+  metadata: HealthMetadata[],
+  apple: AppleHealthSample?,
+}
+
+type HealthSamplePage = {
+  status: string,
+  message: string?,
+  type: string,
+  unit: string?,
+  start: number?,
+  end: number?,
+  zone: string,
+  samples: HealthSample[],
+  next: string?,
+  since: number?,
+  complete: bool,
+}
+
+type HealthSleepStage = {
+  stage: string,
+  start: number,
+  end: number,
+}
+
+type HealthSleepSession = {
+  date: string,
+  start: number,
+  end: number,
+  asleepMinutes: number?,
+  awakeMinutes: number?,
+  coreMinutes: number?,
+  deepMinutes: number?,
+  remMinutes: number?,
+  unspecifiedMinutes: number?,
+  inBedMinutes: number?,
+  stages: HealthSleepStage[],
+  zone: string?,
+  source: string?,
+  apple: AppleHealthSample?,
+}
+
+type HealthSleep = {
+  status: string,
+  message: string?,
+  zone: string,
+  sessions: HealthSleepSession[],
+  since: number?,
+  complete: bool,
+}
+
+type HealthWorkoutEvent = {
+  type: string,
+  start: number,
+  end: number,
+}
+
+type AppleHealthWorkout = {
+  activityType: string,
+  sourceBundleId: string?,
+  device: string?,
+}
+
+type HealthWorkout = {
+  id: string,
+  activity: string,
+  start: number,
+  end: number,
+  duration: number,
+  distance: number?,
+  energy: number?,
+  indoor: bool?,
+  events: HealthWorkoutEvent[],
+  zone: string?,
+  manual: bool,
+  source: string?,
+  syncId: string?,
+  metadata: HealthMetadata[],
+  apple: AppleHealthWorkout?,
+}
+
+type HealthWorkoutPage = {
+  status: string,
+  message: string?,
+  workouts: HealthWorkout[],
+  durationUnit: string,
+  distanceUnit: string,
+  energyUnit: string,
+  next: string?,
+  since: number?,
+  complete: bool,
+}
+
+type HealthChanges = {
+  status: string,
+  message: string?,
+  type: string,
+  unit: string?,
+  samples: HealthSample[],
+  workouts: HealthWorkout[],
+  deleted: string[],
+  next: string?,
+  more: bool,
+  since: number?,
+  complete: bool,
+}
+
+type HealthRoutePoint = {
+  at: number,
+  part: number,
+  latitude: number,
+  longitude: number,
+  altitudeMeters: number?,
+  horizontalAccuracyMeters: number?,
+  verticalAccuracyMeters: number?,
+  metersPerSecond: number?,
+  courseDegrees: number?,
+}
+
+type HealthRoute = {
+  status: string,
+  message: string?,
+  id: string,
+  points: HealthRoutePoint[],
+  next: string?,
+}
+
+type HealthSeriesPoint = {
+  atSeconds: number,
+  volts: number?,
+  gap: bool,
+}
+
+type HealthSeries = {
+  status: string,
+  message: string?,
+  id: string,
+  start: number?,
+  samplingHertz: number?,
+  points: HealthSeriesPoint[],
+  next: string?,
+}
+
+type HealthRings = {
+  date: string,
+  activeEnergyKcal: number,
+  activeEnergyGoalKcal: number?,
+  moveMinutes: number?,
+  moveGoalMinutes: number?,
+  exerciseMinutes: number,
+  exerciseGoalMinutes: number?,
+  standHours: number,
+  standGoalHours: number?,
+  moveMode: string,
+  paused: bool?,
+}
+
+type HealthActivityRings = {
+  status: string,
+  message: string?,
+  days: HealthRings[],
+}
+
+type HealthProfile = {
+  status: string,
+  message: string?,
+  birthDate: string?,
+  sex: string?,
+  bloodType: string?,
+}
+
+type HealthSampleInit = {
+  type: string,
+  start: number,
+  end: number?,
+  value: number?,
+  unit: string?,
+  category: string?,
+  name: string?,
+  parts: HealthPart[]?,
+  zone: string?,
+  manual: bool?,
+  syncId: string?,
+  syncVersion: number?,
+  metadata: HealthMetadata[]?,
+}
+
+type HealthSaved = {
+  status: string,
+  message: string?,
+  ids: string[],
+}
+
+type HealthSavedWorkout = {
+  status: string,
+  message: string?,
+  id: string?,
+}
+
+type HealthDeleted = {
+  status: string,
+  message: string?,
+  count: number,
+}
+
+type HealthNotice = {
+  type: string,
+}
+
+module:
+  requires device.health-read
+  requires device.health-write
+  async healthStatus(read: string[], write: string[]?) -> HealthStatus
+  present requestHealthAuthorization(read: string[], write: string[]?) -> HealthStatus
+  async healthStatistics(type: string, start: number?, end: number?, date: string?, zone: string?, interval: string?, unit: string?, includeManual: bool?) -> HealthStatistics
+  async healthSamples(type: string, start: number?, end: number?, date: string?, zone: string?, order: string?, limit: number?, after: string?, unit: string?, includeManual: bool?, metadata: bool?) -> HealthSamplePage
+  async healthSleep(start: number?, end: number?, date: string?, zone: string?) -> HealthSleep
+  async healthWorkouts(start: number?, end: number?, date: string?, zone: string?, order: string?, limit: number?, after: string?, includeManual: bool?, metadata: bool?) -> HealthWorkoutPage
+  async healthChanges(type: string, after: string?, start: number?, limit: number?, unit: string?, metadata: bool?) -> HealthChanges
+  async healthRoute(id: string, limit: number?, after: string?) -> HealthRoute
+  async healthSeries(type: string, id: string, limit: number?, after: string?) -> HealthSeries
+  async healthActivityRings(fromDate: string, toDate: string) -> HealthActivityRings
+  async healthProfile() -> HealthProfile
+  async saveHealthSamples(samples: HealthSampleInit[]) -> HealthSaved
+  async saveHealthWorkout(activity: string, start: number, end: number, energy: number?, distance: number?, indoor: bool?, zone: string?, manual: bool?, syncId: string?, syncVersion: number?, metadata: HealthMetadata[]?) -> HealthSavedWorkout
+  async deleteHealthSamples(type: string, ids: string[]) -> HealthDeleted
+  stream healthChanged: HealthNotice lossless(128)

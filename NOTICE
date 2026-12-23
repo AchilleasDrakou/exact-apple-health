@@ -1,0 +1,12 @@
+exact-apple-health
+Copyright (c) 2026 Achilleas Drakou. MIT License, see LICENSE.
+
+This is an independent project. It is not an official Expo or Apple package.
+
+The names and shapes of healthStatus, requestHealthAuthorization,
+healthStatistics and healthWorkouts follow @exact/health, part of Exact
+(https://github.com/expo/exact), which is under the MIT License.
+
+docs/PARITY.md describes react-native-health 1.19.0
+(https://github.com/agencyenterprise/react-native-health), which is under the
+MIT License. No code from it is used.

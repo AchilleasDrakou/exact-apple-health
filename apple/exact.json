@@ -1,0 +1,51 @@
+{
+  "kind": "implementation",
+  "implements": "exact-apple-health@^1.0",
+  "platform": "apple",
+  "targets": [
+    "ios"
+  ],
+  "shapes": {
+    "AppleHealthStatus": {
+      "requestStatus": "enum<shouldRequest|unnecessary|unknown>"
+    },
+    "AppleHealthSample": {
+      "sourceBundleId": "option<string>",
+      "device": "option<string>"
+    },
+    "AppleHealthWorkout": {
+      "activityType": "string",
+      "sourceBundleId": "option<string>",
+      "device": "option<string>"
+    }
+  },
+  "options": {
+    "healthStatistics": {
+      "quantityType": "string",
+      "unit": "string",
+      "statistics": "enum<cumulativeSum|discreteAverage|discreteMin|discreteMax|mostRecent>"
+    }
+  },
+  "names": [],
+  "views": [],
+  "sources": {
+    "swift": [
+      "AppleHealthModule.swift",
+      "../Sources/AppleHealthCore/Failure.swift",
+      "../Sources/AppleHealthCore/Units.swift",
+      "../Sources/AppleHealthCore/Catalogue.swift",
+      "../Sources/AppleHealthCore/Records.swift",
+      "../Sources/AppleHealthCore/Days.swift",
+      "../Sources/AppleHealthCore/Cursor.swift",
+      "../Sources/AppleHealthCore/Paging.swift",
+      "../Sources/AppleHealthCore/Sleep.swift",
+      "../Sources/AppleHealthCore/Store.swift",
+      "../Sources/AppleHealthCore/AppleHealth.swift",
+      "../Sources/AppleHealthCore/AppleHealthWrites.swift",
+      "../Sources/AppleHealthCore/HealthKitStore.swift",
+      "../Sources/AppleHealthCore/HealthKitRecords.swift"
+    ]
+  },
+  "artifacts": [],
+  "class": "AppleHealthModule"
+}

@@ -1,0 +1,625 @@
+{
+  "kind": "interface",
+  "name": "exact-apple-health",
+  "version": "1.0.0",
+  "grants": [
+    "device.health-read",
+    "device.health-write"
+  ],
+  "substitute": "implementation",
+  "shapes": {
+    "HealthTypeStatus": {
+      "type": "string",
+      "read": "enum<unknown|prompt>",
+      "since": "option<number>",
+      "complete": "bool"
+    },
+    "HealthWriteStatus": {
+      "type": "string",
+      "write": "enum<prompt|granted|denied>"
+    },
+    "HealthStatus": {
+      "available": "bool",
+      "state": "enum<unknown|prompt>",
+      "types": "HealthTypeStatus[]",
+      "writes": "HealthWriteStatus[]",
+      "apple": "option<AppleHealthStatus>"
+    },
+    "HealthBucket": {
+      "start": "number",
+      "end": "number",
+      "value": "option<number>",
+      "min": "option<number>",
+      "max": "option<number>",
+      "latest": "option<number>"
+    },
+    "HealthStatistics": {
+      "type": "string",
+      "unit": "string",
+      "zone": "string",
+      "since": "option<number>",
+      "complete": "bool",
+      "buckets": "HealthBucket[]"
+    },
+    "HealthPart": {
+      "type": "string",
+      "value": "number",
+      "unit": "string"
+    },
+    "HealthMetadata": {
+      "key": "string",
+      "value": "string"
+    },
+    "HealthSample": {
+      "id": "string",
+      "start": "number",
+      "end": "number",
+      "value": "option<number>",
+      "category": "option<enum<awake|core|deep|rem|unspecified|inBed|stood|idle|beforeMeal|afterMeal|basal|bolus|sinusRhythm|atrialFibrillation|inconclusiveLowHeartRate|inconclusiveHighHeartRate|inconclusivePoorReading|inconclusiveOther|unrecognized>>",
+      "name": "option<string>",
+      "parts": "HealthPart[]",
+      "zone": "option<string>",
+      "manual": "bool",
+      "source": "option<string>",
+      "syncId": "option<string>",
+      "metadata": "HealthMetadata[]",
+      "apple": "option<AppleHealthSample>"
+    },
+    "HealthSamplePage": {
+      "type": "string",
+      "unit": "option<string>",
+      "start": "option<number>",
+      "end": "option<number>",
+      "zone": "string",
+      "samples": "HealthSample[]",
+      "next": "option<string>",
+      "since": "option<number>",
+      "complete": "bool"
+    },
+    "HealthSleepStage": {
+      "stage": "enum<awake|core|deep|rem|unspecified>",
+      "start": "number",
+      "end": "number"
+    },
+    "HealthSleepSession": {
+      "date": "string",
+      "start": "number",
+      "end": "number",
+      "asleepMinutes": "option<number>",
+      "awakeMinutes": "option<number>",
+      "coreMinutes": "option<number>",
+      "deepMinutes": "option<number>",
+      "remMinutes": "option<number>",
+      "unspecifiedMinutes": "option<number>",
+      "inBedMinutes": "option<number>",
+      "stages": "HealthSleepStage[]",
+      "zone": "option<string>",
+      "source": "option<string>",
+      "apple": "option<AppleHealthSample>"
+    },
+    "HealthSleep": {
+      "zone": "string",
+      "sessions": "HealthSleepSession[]",
+      "since": "option<number>",
+      "complete": "bool"
+    },
+    "HealthWorkoutEvent": {
+      "type": "enum<pause|resume|lap|marker|motionPaused|motionResumed|segment|pauseOrResumeRequest>",
+      "start": "number",
+      "end": "number"
+    },
+    "HealthWorkout": {
+      "id": "string",
+      "activity": "enum<americanFootball|archery|australianFootball|badminton|barre|baseball|basketball|bowling|boxing|cardioDance|climbing|cooldown|coreTraining|cricket|crossCountrySkiing|crossTraining|curling|cycling|dance|danceInspiredTraining|discSports|downhillSkiing|elliptical|equestrianSports|fencing|fishing|fitnessGaming|flexibility|functionalStrengthTraining|golf|gymnastics|handball|handCycling|highIntensityIntervalTraining|hiking|hockey|hunting|jumpRope|kickboxing|lacrosse|martialArts|mindAndBody|mixedCardio|mixedMetabolicCardioTraining|paddleSports|pickleball|pilates|play|preparationAndRecovery|racquetball|rowing|rugby|running|sailing|skatingSports|snowboarding|snowSports|soccer|socialDance|softball|squash|stairClimbing|stairs|stepTraining|surfingSports|swimBikeRun|swimming|tableTennis|taiChi|tennis|trackAndField|traditionalStrengthTraining|transition|underwaterDiving|volleyball|walking|waterFitness|waterPolo|waterSports|wheelchairRunPace|wheelchairWalkPace|wrestling|yoga|other>",
+      "start": "number",
+      "end": "number",
+      "duration": "number",
+      "distance": "option<number>",
+      "energy": "option<number>",
+      "indoor": "option<bool>",
+      "events": "HealthWorkoutEvent[]",
+      "zone": "option<string>",
+      "manual": "bool",
+      "source": "option<string>",
+      "syncId": "option<string>",
+      "metadata": "HealthMetadata[]",
+      "apple": "option<AppleHealthWorkout>"
+    },
+    "HealthWorkoutPage": {
+      "workouts": "HealthWorkout[]",
+      "durationUnit": "enum<s>",
+      "distanceUnit": "enum<m>",
+      "energyUnit": "enum<kcal>",
+      "next": "option<string>",
+      "since": "option<number>",
+      "complete": "bool"
+    },
+    "HealthChanges": {
+      "type": "string",
+      "unit": "option<string>",
+      "samples": "HealthSample[]",
+      "workouts": "HealthWorkout[]",
+      "deleted": "string[]",
+      "next": "string",
+      "more": "bool",
+      "since": "option<number>",
+      "complete": "bool"
+    },
+    "HealthRoutePoint": {
+      "at": "number",
+      "part": "number",
+      "latitude": "number",
+      "longitude": "number",
+      "altitudeMeters": "option<number>",
+      "horizontalAccuracyMeters": "option<number>",
+      "verticalAccuracyMeters": "option<number>",
+      "metersPerSecond": "option<number>",
+      "courseDegrees": "option<number>"
+    },
+    "HealthRoute": {
+      "id": "string",
+      "points": "HealthRoutePoint[]",
+      "next": "option<string>"
+    },
+    "HealthSeriesPoint": {
+      "atSeconds": "number",
+      "volts": "option<number>",
+      "gap": "bool"
+    },
+    "HealthSeries": {
+      "id": "string",
+      "start": "number",
+      "samplingHertz": "option<number>",
+      "points": "HealthSeriesPoint[]",
+      "next": "option<string>"
+    },
+    "HealthRings": {
+      "date": "string",
+      "activeEnergyKcal": "number",
+      "activeEnergyGoalKcal": "option<number>",
+      "moveMinutes": "option<number>",
+      "moveGoalMinutes": "option<number>",
+      "exerciseMinutes": "number",
+      "exerciseGoalMinutes": "option<number>",
+      "standHours": "number",
+      "standGoalHours": "option<number>",
+      "moveMode": "enum<activeEnergy|moveTime>",
+      "paused": "option<bool>"
+    },
+    "HealthActivityRings": {
+      "days": "HealthRings[]"
+    },
+    "HealthProfile": {
+      "birthDate": "option<string>",
+      "sex": "option<enum<female|male|other>>",
+      "bloodType": "option<enum<A+|A-|B+|B-|AB+|AB-|O+|O->>"
+    },
+    "HealthSampleInit": {
+      "type": "enum<steps|distance|activeEnergy|basalEnergy|distanceCycling|distanceSwimming|flightsClimbed|runningSpeed|runningPower|runningStrideLength|runningVerticalOscillation|runningGroundContactTime|heartRate|bodyTemperature|bloodGlucose|insulin|peakFlow|bloodAlcohol|weight|height|bmi|bodyFat|leanBodyMass|waistCircumference|biotin|caffeine|calcium|carbohydrates|chloride|cholesterol|copper|dietaryEnergy|fatMonounsaturated|fatPolyunsaturated|fatSaturated|fatTotal|fiber|folate|iodine|iron|magnesium|manganese|molybdenum|niacin|pantothenicAcid|phosphorus|potassium|protein|riboflavin|selenium|sodium|sugar|thiamin|vitaminA|vitaminB6|vitaminB12|vitaminC|vitaminD|vitaminE|vitaminK|water|zinc|bloodPressure|mindfulMinutes|sleep|food>",
+      "start": "number",
+      "end": "option<number>",
+      "value": "option<number>",
+      "unit": "option<string>",
+      "category": "option<enum<awake|core|deep|rem|unspecified|inBed|beforeMeal|afterMeal|basal|bolus>>",
+      "name": "option<string>",
+      "parts": "option<HealthPart[]>",
+      "zone": "option<string>",
+      "manual": "option<bool>",
+      "syncId": "option<string>",
+      "syncVersion": "option<number>",
+      "metadata": "option<HealthMetadata[]>"
+    },
+    "HealthSaved": {
+      "ids": "string[]"
+    },
+    "HealthSavedWorkout": {
+      "id": "option<string>"
+    },
+    "HealthDeleted": {
+      "count": "number"
+    }
+  },
+  "names": [
+    {
+      "source": "healthStatus",
+      "live": true,
+      "grants": [
+        "device.health-read",
+        "device.health-write"
+      ],
+      "options": {
+        "read": "enum<steps|distance|activeEnergy|basalEnergy|distanceCycling|distanceSwimming|flightsClimbed|exerciseTime|standTime|nikeFuel|runningSpeed|runningPower|runningStrideLength|runningVerticalOscillation|runningGroundContactTime|heartRate|restingHeartRate|walkingHeartRateAverage|heartRateVariability|vo2Max|bodyTemperature|respiratoryRate|oxygenSaturation|bloodGlucose|insulin|peakFlow|bloodAlcohol|environmentalAudio|headphoneAudio|weight|height|bmi|bodyFat|leanBodyMass|waistCircumference|biotin|caffeine|calcium|carbohydrates|chloride|cholesterol|copper|dietaryEnergy|fatMonounsaturated|fatPolyunsaturated|fatSaturated|fatTotal|fiber|folate|iodine|iron|magnesium|manganese|molybdenum|niacin|pantothenicAcid|phosphorus|potassium|protein|riboflavin|selenium|sodium|sugar|thiamin|vitaminA|vitaminB6|vitaminB12|vitaminC|vitaminD|vitaminE|vitaminK|water|zinc|bloodPressure|mindfulMinutes|standHours|sleep|electrocardiogram|heartbeat|workouts|workoutRoutes|activityRings|birthDate|sex|bloodType>[]",
+        "write": "option<enum<steps|distance|activeEnergy|basalEnergy|distanceCycling|distanceSwimming|flightsClimbed|runningSpeed|runningPower|runningStrideLength|runningVerticalOscillation|runningGroundContactTime|heartRate|bodyTemperature|bloodGlucose|insulin|peakFlow|bloodAlcohol|weight|height|bmi|bodyFat|leanBodyMass|waistCircumference|biotin|caffeine|calcium|carbohydrates|chloride|cholesterol|copper|dietaryEnergy|fatMonounsaturated|fatPolyunsaturated|fatSaturated|fatTotal|fiber|folate|iodine|iron|magnesium|manganese|molybdenum|niacin|pantothenicAcid|phosphorus|potassium|protein|riboflavin|selenium|sodium|sugar|thiamin|vitaminA|vitaminB6|vitaminB12|vitaminC|vitaminD|vitaminE|vitaminK|water|zinc|bloodPressure|mindfulMinutes|sleep|workouts>[]>"
+      },
+      "answers": "HealthStatus",
+      "substitute": {
+        "default": {
+          "available": false,
+          "state": "unknown",
+          "types": [],
+          "writes": []
+        }
+      }
+    },
+    {
+      "send": "requestHealthAuthorization",
+      "origin": "app",
+      "foreground": true,
+      "grants": [
+        "device.health-read",
+        "device.health-write"
+      ],
+      "options": {
+        "read": "enum<steps|distance|activeEnergy|basalEnergy|distanceCycling|distanceSwimming|flightsClimbed|exerciseTime|standTime|nikeFuel|runningSpeed|runningPower|runningStrideLength|runningVerticalOscillation|runningGroundContactTime|heartRate|restingHeartRate|walkingHeartRateAverage|heartRateVariability|vo2Max|bodyTemperature|respiratoryRate|oxygenSaturation|bloodGlucose|insulin|peakFlow|bloodAlcohol|environmentalAudio|headphoneAudio|weight|height|bmi|bodyFat|leanBodyMass|waistCircumference|biotin|caffeine|calcium|carbohydrates|chloride|cholesterol|copper|dietaryEnergy|fatMonounsaturated|fatPolyunsaturated|fatSaturated|fatTotal|fiber|folate|iodine|iron|magnesium|manganese|molybdenum|niacin|pantothenicAcid|phosphorus|potassium|protein|riboflavin|selenium|sodium|sugar|thiamin|vitaminA|vitaminB6|vitaminB12|vitaminC|vitaminD|vitaminE|vitaminK|water|zinc|bloodPressure|mindfulMinutes|standHours|sleep|electrocardiogram|heartbeat|workouts|workoutRoutes|activityRings|birthDate|sex|bloodType>[]",
+        "write": "option<enum<steps|distance|activeEnergy|basalEnergy|distanceCycling|distanceSwimming|flightsClimbed|runningSpeed|runningPower|runningStrideLength|runningVerticalOscillation|runningGroundContactTime|heartRate|bodyTemperature|bloodGlucose|insulin|peakFlow|bloodAlcohol|weight|height|bmi|bodyFat|leanBodyMass|waistCircumference|biotin|caffeine|calcium|carbohydrates|chloride|cholesterol|copper|dietaryEnergy|fatMonounsaturated|fatPolyunsaturated|fatSaturated|fatTotal|fiber|folate|iodine|iron|magnesium|manganese|molybdenum|niacin|pantothenicAcid|phosphorus|potassium|protein|riboflavin|selenium|sodium|sugar|thiamin|vitaminA|vitaminB6|vitaminB12|vitaminC|vitaminD|vitaminE|vitaminK|water|zinc|bloodPressure|mindfulMinutes|sleep|workouts>[]>"
+      },
+      "answers": "HealthStatus",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "source": "healthStatistics",
+      "live": true,
+      "origin": "app",
+      "foreground": true,
+      "person": true,
+      "grants": [
+        "device.health-read"
+      ],
+      "options": {
+        "type": "option<enum<steps|distance|activeEnergy|basalEnergy|distanceCycling|distanceSwimming|flightsClimbed|exerciseTime|standTime|nikeFuel|runningSpeed|runningPower|runningStrideLength|runningVerticalOscillation|runningGroundContactTime|heartRate|restingHeartRate|walkingHeartRateAverage|heartRateVariability|vo2Max|bodyTemperature|respiratoryRate|oxygenSaturation|bloodGlucose|insulin|peakFlow|bloodAlcohol|environmentalAudio|headphoneAudio|bloodPressureSystolic|bloodPressureDiastolic|weight|height|bmi|bodyFat|leanBodyMass|waistCircumference|biotin|caffeine|calcium|carbohydrates|chloride|cholesterol|copper|dietaryEnergy|fatMonounsaturated|fatPolyunsaturated|fatSaturated|fatTotal|fiber|folate|iodine|iron|magnesium|manganese|molybdenum|niacin|pantothenicAcid|phosphorus|potassium|protein|riboflavin|selenium|sodium|sugar|thiamin|vitaminA|vitaminB6|vitaminB12|vitaminC|vitaminD|vitaminE|vitaminK|water|zinc|mindfulMinutes|standHours>>",
+        "start": "option<number>",
+        "end": "option<number>",
+        "date": "option<string>",
+        "zone": "option<string>",
+        "interval": "option<enum<PT15M|PT30M|PT1H|P1D|P1W|P1M>>",
+        "unit": "option<string>",
+        "includeManual": "option<bool>"
+      },
+      "answers": "HealthStatistics",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "source": "healthSamples",
+      "live": true,
+      "origin": "app",
+      "foreground": true,
+      "person": true,
+      "grants": [
+        "device.health-read"
+      ],
+      "options": {
+        "type": "enum<steps|distance|activeEnergy|basalEnergy|distanceCycling|distanceSwimming|flightsClimbed|exerciseTime|standTime|nikeFuel|runningSpeed|runningPower|runningStrideLength|runningVerticalOscillation|runningGroundContactTime|heartRate|restingHeartRate|walkingHeartRateAverage|heartRateVariability|vo2Max|bodyTemperature|respiratoryRate|oxygenSaturation|bloodGlucose|insulin|peakFlow|bloodAlcohol|environmentalAudio|headphoneAudio|bloodPressureSystolic|bloodPressureDiastolic|weight|height|bmi|bodyFat|leanBodyMass|waistCircumference|biotin|caffeine|calcium|carbohydrates|chloride|cholesterol|copper|dietaryEnergy|fatMonounsaturated|fatPolyunsaturated|fatSaturated|fatTotal|fiber|folate|iodine|iron|magnesium|manganese|molybdenum|niacin|pantothenicAcid|phosphorus|potassium|protein|riboflavin|selenium|sodium|sugar|thiamin|vitaminA|vitaminB6|vitaminB12|vitaminC|vitaminD|vitaminE|vitaminK|water|zinc|mindfulMinutes|standHours|sleep|bloodPressure|food|electrocardiogram|heartbeat>",
+        "start": "option<number>",
+        "end": "option<number>",
+        "date": "option<string>",
+        "zone": "option<string>",
+        "order": "option<enum<oldest|newest>>",
+        "limit": {
+          "type": "option<number>",
+          "min": 1,
+          "max": 1000,
+          "default": 100
+        },
+        "after": "option<string>",
+        "unit": "option<string>",
+        "includeManual": "option<bool>",
+        "metadata": "option<bool>"
+      },
+      "answers": "HealthSamplePage",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "source": "healthSleep",
+      "live": true,
+      "origin": "app",
+      "foreground": true,
+      "person": true,
+      "grants": [
+        "device.health-read"
+      ],
+      "options": {
+        "start": "option<number>",
+        "end": "option<number>",
+        "date": "option<string>",
+        "zone": "option<string>"
+      },
+      "answers": "HealthSleep",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "source": "healthWorkouts",
+      "live": true,
+      "origin": "app",
+      "foreground": true,
+      "person": true,
+      "grants": [
+        "device.health-read"
+      ],
+      "options": {
+        "start": "option<number>",
+        "end": "option<number>",
+        "date": "option<string>",
+        "zone": "option<string>",
+        "order": "option<enum<oldest|newest>>",
+        "limit": {
+          "type": "option<number>",
+          "min": 1,
+          "max": 500,
+          "default": 50
+        },
+        "after": "option<string>",
+        "includeManual": "option<bool>",
+        "metadata": "option<bool>"
+      },
+      "answers": "HealthWorkoutPage",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "source": "healthChanges",
+      "live": true,
+      "origin": "app",
+      "foreground": true,
+      "person": true,
+      "grants": [
+        "device.health-read"
+      ],
+      "options": {
+        "type": "enum<steps|distance|activeEnergy|basalEnergy|distanceCycling|distanceSwimming|flightsClimbed|exerciseTime|standTime|nikeFuel|runningSpeed|runningPower|runningStrideLength|runningVerticalOscillation|runningGroundContactTime|heartRate|restingHeartRate|walkingHeartRateAverage|heartRateVariability|vo2Max|bodyTemperature|respiratoryRate|oxygenSaturation|bloodGlucose|insulin|peakFlow|bloodAlcohol|environmentalAudio|headphoneAudio|bloodPressureSystolic|bloodPressureDiastolic|weight|height|bmi|bodyFat|leanBodyMass|waistCircumference|biotin|caffeine|calcium|carbohydrates|chloride|cholesterol|copper|dietaryEnergy|fatMonounsaturated|fatPolyunsaturated|fatSaturated|fatTotal|fiber|folate|iodine|iron|magnesium|manganese|molybdenum|niacin|pantothenicAcid|phosphorus|potassium|protein|riboflavin|selenium|sodium|sugar|thiamin|vitaminA|vitaminB6|vitaminB12|vitaminC|vitaminD|vitaminE|vitaminK|water|zinc|mindfulMinutes|standHours|sleep|bloodPressure|food|electrocardiogram|heartbeat|workouts>",
+        "after": "option<string>",
+        "start": "option<number>",
+        "limit": {
+          "type": "option<number>",
+          "min": 1,
+          "max": 500,
+          "default": 100
+        },
+        "unit": "option<string>",
+        "metadata": "option<bool>"
+      },
+      "answers": "HealthChanges",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "source": "healthRoute",
+      "origin": "app",
+      "foreground": true,
+      "person": true,
+      "grants": [
+        "device.health-read"
+      ],
+      "options": {
+        "id": "string",
+        "limit": {
+          "type": "option<number>",
+          "min": 1,
+          "max": 2000,
+          "default": 1000
+        },
+        "after": "option<string>"
+      },
+      "answers": "HealthRoute",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "source": "healthSeries",
+      "origin": "app",
+      "foreground": true,
+      "person": true,
+      "grants": [
+        "device.health-read"
+      ],
+      "options": {
+        "type": "enum<electrocardiogram|heartbeat>",
+        "id": "string",
+        "limit": {
+          "type": "option<number>",
+          "min": 1,
+          "max": 2000,
+          "default": 1000
+        },
+        "after": "option<string>"
+      },
+      "answers": "HealthSeries",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "source": "healthActivityRings",
+      "live": true,
+      "origin": "app",
+      "foreground": true,
+      "person": true,
+      "grants": [
+        "device.health-read"
+      ],
+      "options": {
+        "fromDate": "string",
+        "toDate": "string"
+      },
+      "answers": "HealthActivityRings",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "source": "healthProfile",
+      "live": true,
+      "origin": "app",
+      "foreground": true,
+      "person": true,
+      "grants": [
+        "device.health-read"
+      ],
+      "options": {},
+      "answers": "HealthProfile",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "send": "saveHealthSamples",
+      "origin": "app",
+      "foreground": true,
+      "writes": true,
+      "grants": [
+        "device.health-write"
+      ],
+      "options": {
+        "samples": "HealthSampleInit[]"
+      },
+      "answers": "HealthSaved",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "send": "saveHealthWorkout",
+      "origin": "app",
+      "foreground": true,
+      "writes": true,
+      "grants": [
+        "device.health-write"
+      ],
+      "options": {
+        "activity": "enum<americanFootball|archery|australianFootball|badminton|barre|baseball|basketball|bowling|boxing|cardioDance|climbing|cooldown|coreTraining|cricket|crossCountrySkiing|crossTraining|curling|cycling|dance|danceInspiredTraining|discSports|downhillSkiing|elliptical|equestrianSports|fencing|fishing|fitnessGaming|flexibility|functionalStrengthTraining|golf|gymnastics|handball|handCycling|highIntensityIntervalTraining|hiking|hockey|hunting|jumpRope|kickboxing|lacrosse|martialArts|mindAndBody|mixedCardio|mixedMetabolicCardioTraining|paddleSports|pickleball|pilates|play|preparationAndRecovery|racquetball|rowing|rugby|running|sailing|skatingSports|snowboarding|snowSports|soccer|socialDance|softball|squash|stairClimbing|stairs|stepTraining|surfingSports|swimBikeRun|swimming|tableTennis|taiChi|tennis|trackAndField|traditionalStrengthTraining|transition|underwaterDiving|volleyball|walking|waterFitness|waterPolo|waterSports|wheelchairRunPace|wheelchairWalkPace|wrestling|yoga|other>",
+        "start": "number",
+        "end": "number",
+        "energy": "option<number>",
+        "distance": "option<number>",
+        "indoor": "option<bool>",
+        "zone": "option<string>",
+        "manual": "option<bool>",
+        "syncId": "option<string>",
+        "syncVersion": "option<number>",
+        "metadata": "option<HealthMetadata[]>"
+      },
+      "answers": "HealthSavedWorkout",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    },
+    {
+      "send": "deleteHealthSamples",
+      "origin": "app",
+      "foreground": true,
+      "writes": true,
+      "grants": [
+        "device.health-write"
+      ],
+      "options": {
+        "type": "enum<steps|distance|activeEnergy|basalEnergy|distanceCycling|distanceSwimming|flightsClimbed|runningSpeed|runningPower|runningStrideLength|runningVerticalOscillation|runningGroundContactTime|heartRate|bodyTemperature|bloodGlucose|insulin|peakFlow|bloodAlcohol|weight|height|bmi|bodyFat|leanBodyMass|waistCircumference|biotin|caffeine|calcium|carbohydrates|chloride|cholesterol|copper|dietaryEnergy|fatMonounsaturated|fatPolyunsaturated|fatSaturated|fatTotal|fiber|folate|iodine|iron|magnesium|manganese|molybdenum|niacin|pantothenicAcid|phosphorus|potassium|protein|riboflavin|selenium|sodium|sugar|thiamin|vitaminA|vitaminB6|vitaminB12|vitaminC|vitaminD|vitaminE|vitaminK|water|zinc|bloodPressure|mindfulMinutes|sleep|food|workouts>",
+        "ids": "string[]"
+      },
+      "answers": "HealthDeleted",
+      "substitute": {
+        "unsupported": [
+          "web",
+          "macos",
+          "android",
+          "linux",
+          "windows",
+          "tvos"
+        ]
+      }
+    }
+  ]
+}

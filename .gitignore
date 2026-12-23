@@ -1,0 +1,8 @@
+.build/
+.swiftpm/
+.exact/
+node_modules/
+target/
+DerivedData/
+.DS_Store
+*.xcuserstate
