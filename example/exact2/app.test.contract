@@ -1,0 +1,3 @@
+// Runs without Health: every name is answered by the package's substitute.
+test "the app opens"
+  expect tree has "connect"

@@ -1,0 +1,20 @@
+{
+  "name": "Exact Health Example",
+  "short_name": "Health Example",
+  "id": "dev.example.exactapplehealth",
+  "start_url": "/",
+  "display": "standalone",
+  "app": {
+    "id": "dev.example.exactapplehealth",
+    "name": "Exact Health Example"
+  },
+  "host": {
+    "ios": {}
+  },
+  "privacy_policy": "https://example.com/privacy",
+  "deploy": {
+    "store": {
+      "ios": "0"
+    }
+  }
+}

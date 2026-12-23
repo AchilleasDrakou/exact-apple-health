@@ -1,0 +1,174 @@
+// Two tabs. Today: one plain health day. Checks: the end-to-end run against the
+// real Health store (checks.ts holds the fixed samples, steps.ts runs them).
+routes nav
+  tab today "/"
+  tab checks "/checks"
+
+shape Clock
+  epochAtZero: number
+  utcOffset: number
+  timeZone: string
+
+shape Item
+  id: string
+  label: string
+  value: string
+
+shape Day
+  date: string
+  status: string
+  rows: Item[]
+  workouts: Item[]
+
+shape Reply
+  message: string
+
+shape Line
+  id: string
+  text: string
+
+shape Report
+  ask: string
+  write: string
+  read: string
+  cleanup: string
+  total: string
+  lines: Line[]
+
+component App
+  state shift = 0
+  state readAt = 0
+  resource time = exactTime() as shape Clock
+  resource day = loadDay(time.epochAtZero + readAt, time.utcOffset, time.timeZone, shift) when time.epochAtZero > 0 as shape Day else empty()
+  mutation connected as shape Reply refreshes day
+  mutation report as shape Report queue
+  derive connectNote = match connected {
+    case some(r) => r.message,
+    case none => ""
+  }
+  derive askResult = match report {
+    case some(r) => r.ask,
+    case none => "ask: not run"
+  }
+  derive writeResult = match report {
+    case some(r) => r.write,
+    case none => "write: not run"
+  }
+  derive readResult = match report {
+    case some(r) => r.read,
+    case none => "read: not run"
+  }
+  derive cleanupResult = match report {
+    case some(r) => r.cleanup,
+    case none => "cleanup: not run"
+  }
+  derive total = match report {
+    case some(r) => r.total,
+    case none => "checks: 0 passed, 0 failed, 0 skipped"
+  }
+  derive lines = match report {
+    case some(r) => r.lines,
+    case none => []
+  }
+
+  action pick(name: string)
+    nav = select(nav, name)
+  action follow(url: string)
+    nav = go(nav, url)
+  action askConnect
+    send connected = connectHealth()
+  action dayBack
+    shift = shift - 1
+  action dayForward
+    shift = shift + 1
+  action reread
+    readAt = performanceNow()
+  action runCheck(name: string)
+    send report = runStep(name)
+
+  view
+    main navigationKey=`${top(nav).id}` navigate=follow testId="app" width="100%" height="100%"
+      display="flex" flex-direction="column"
+      column flex=1 min-height=0 position="relative"
+        for t in nav.tabs key=t.name
+          column role="tabpanel" id=`panel-${t.name}` position="absolute" inset=0
+            for e in t.stack key=e.id
+              column navigationKey=`${e.id}` navigationScroll=`content-${e.id}` position="absolute" inset=0
+                display="flex" flex-direction="column"
+                header display="flex" align-items="center" padding="8px 16px"
+                  text (e.name == "today" ? "Today" : "Checks") role="heading" aria-level=1 flex=1
+                if e.name == "today"
+                  list id=`content-${e.id}` appearance="auto" listStyle="inset-grouped" flex=1 min-height=0
+                    section
+                      row
+                        text day.status flex=1 min-width=0 testId="health-status"
+                      row
+                        button press=askConnect buttonStyle="filled" testId="connect"
+                          text "Connect"
+                      if connectNote != ""
+                        row
+                          text connectNote testId="connect-note"
+                    section
+                      row gap=8 align-items="center"
+                        button press=dayBack testId="previous-day"
+                          text "Previous"
+                        text day.date flex=1 testId="day-date"
+                        button press=dayForward testId="next-day"
+                          text "Next"
+                      row
+                        button press=reread testId="reread"
+                          text "Read again"
+                    section
+                      for item in day.rows key=item.id
+                        row gap=8
+                          text item.label flex=1
+                          text item.value color="-exact-secondary-label" testId=`value-${item.id}`
+                    section
+                      row
+                        text "Workouts" flex=1
+                      for item in day.workouts key=item.id
+                        row gap=8
+                          text item.label flex=1
+                          text item.value color="-exact-secondary-label" testId=`value-${item.id}`
+                else
+                  list id=`content-${e.id}` appearance="auto" listStyle="inset-grouped" flex=1 min-height=0
+                    section
+                      row
+                        text total testId="checks-summary" flex=1
+                      if pending(report)
+                        row
+                          text "running" testId="checks-running"
+                    section
+                      row
+                        button press=runCheck("ask") testId="check-ask"
+                          text "Ask permission"
+                      row
+                        text askResult testId="result-ask"
+                      row
+                        button press=runCheck("write") testId="check-write"
+                          text "Write known samples"
+                      row
+                        text writeResult testId="result-write"
+                      row
+                        button press=runCheck("read") testId="check-read"
+                          text "Read back and compare"
+                      row
+                        text readResult testId="result-read"
+                      row
+                        button press=runCheck("cleanup") testId="check-cleanup"
+                          text "Clean up"
+                      row
+                        text cleanupResult testId="result-cleanup"
+                    section
+                      for line in lines key=line.id
+                        row
+                          text line.text flex=1 min-width=0 font="-exact-footnote" testId=line.id
+      row role="tablist" testId="tabs"
+        button role="tab" aria-controls="panel-today" aria-selected=(nav.tab == "today") press=pick("today")
+          testId="tab-today" flex=1
+          image "symbol:home"
+          text "Today"
+        button role="tab" aria-controls="panel-checks" aria-selected=(nav.tab == "checks") press=pick("checks")
+          testId="tab-checks" flex=1
+          image "symbol:checkmark"
+          text "Checks"

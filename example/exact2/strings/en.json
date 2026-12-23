@@ -1,0 +1,4 @@
+{
+  "purpose.health": "This example reads health data to show one day and to check the samples it wrote.",
+  "purpose.healthWrite": "This example writes synthetic test samples dated 2019 and deletes them again."
+}

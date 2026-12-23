@@ -1,0 +1,7 @@
+{
+  "name": "exact-health-example",
+  "private": true,
+  "dependencies": {
+    "exact-apple-health": "file:../.."
+  }
+}

@@ -1,0 +1,12 @@
+/app.contract.d.ts
+/.exact/
+/node_modules/
+/bun.lock
+/.env.local
+/dist/
+/dist.*
+# Written by `exact new . --update`; they name your local Exact checkout.
+/exact.mjs
+/AGENTS.md
+/CLAUDE.md
+/.vscode/
