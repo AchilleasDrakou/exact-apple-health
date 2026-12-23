@@ -14,13 +14,13 @@ You need a Mac with Xcode, Bun and a checkout of [Exact](https://github.com/expo
 ```sh
 export EXACT=/path/to/your/exact      # your checkout
 cd example/exact2
-bun install
+bun run package      # packs the package and installs it here
 bun "$EXACT/scripts/exact.mjs" setup --check --platform ios
 bun "$EXACT/scripts/exact.mjs" new . --update   # writes exact.mjs for your checkout (ignored by git)
 bun exact.mjs ios --run --sim "<simulator name or udid>"
 ```
 
-Run `bun install` again after an edit to the package: a build reads the installed copy. The package here is a parent of the app, so the install copies the repository, this folder included. If that is slow or fails, pack it (`bun pm pack` at the repository root) and point the dependency at the tarball, without committing that change.
+Run `bun run package` again after an edit to the package: a build reads the installed copy. The app installs a packed tarball, not `file:../..`, because the package folder contains the app and a direct install would copy itself without end.
 
 ## Phone
 

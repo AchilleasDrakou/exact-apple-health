@@ -69,7 +69,7 @@ To change access later: Health app, your profile, Apps, this app.
 
 ## Expected values that are not yet proven on a device
 
-If one of these fails, it may be a fact about HealthKit and not a bug: the same `syncVersion` keeps the first value; a deletion is reported when the first call gave `start`; an app reads its own data with reading off; a bad unit answers `invalid` before write access is looked at.
+If one of these fails, it may be a fact about HealthKit and not a bug: a deletion is reported when the first call gave `start`; an app reads its own data with reading off; a bad unit answers `invalid` before write access is looked at.
 
 ## Not checkable in a simulator
 

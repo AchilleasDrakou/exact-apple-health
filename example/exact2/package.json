@@ -1,7 +1,10 @@
 {
   "name": "exact-health-example",
   "private": true,
+  "scripts": {
+    "package": "cd ../.. && bun pm pack --quiet --filename example/exact2/exact-apple-health.tgz && cd example/exact2 && rm -rf bun.lock node_modules && bun install"
+  },
   "dependencies": {
-    "exact-apple-health": "file:../.."
+    "exact-apple-health": "file:exact-apple-health.tgz"
   }
 }

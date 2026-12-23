@@ -168,7 +168,7 @@ const water = (value: number, syncVersion: number) =>
   sample('water', 'water', cest(4, 15, 12), { value, unit: 'mL', syncVersion });
 export const RETRY = [
   { id: 'first', name: 'version 1 saved', save: water(100, 1), expect: '100' },
-  { id: 'same', name: 'same version again keeps the first', save: water(200, 1), expect: '100' },
+  { id: 'same', name: 'same version again replaces it', save: water(200, 1), expect: '200' },
   { id: 'higher', name: 'version 2 replaces it', save: water(300, 2), expect: '300' },
 ];
 
