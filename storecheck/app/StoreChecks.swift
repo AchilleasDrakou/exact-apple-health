@@ -71,8 +71,8 @@ enum StoreChecks {
         _ = try await health.status(read: [type], write: [])
       }
     }
-    c.skip("a refused write is `denied`", "every permission is given here, refuse one by hand to see it")
-    c.skip("a limited window, `since`", "needs a build with the iOS 27.1 SDK and a real iPhone")
+    c.skip("a refused write is `denied`", Other.covers("partial"))
+    c.skip("a limited window, `since`", Other.covers("window") + " on iOS 27")
   }
 
   // MARK: Changes
@@ -260,7 +260,7 @@ enum StoreChecks {
     let wrong = try await health.delete(type: "weight", ids: [ids[5]])
     stored = try await found()
     c.same("an id of another type is not deleted", [wrong, stored.count], [0, 197])
-    c.skip("another app's data is not deleted", "needs data from a second app")
+    c.skip("another app's data is not deleted", Other.covers("check"))
   }
 
   // MARK: Paging
@@ -424,6 +424,7 @@ enum StoreChecks {
       "a new weight is announced", heard.all.count > before, expected: "weight within 15 seconds",
       got: "\(heard.all.count - before) times")
     c.same("and only its type is named", Set(heard.all).subtracting(["weight"]), [])
+    c.skip("what another app adds and deletes", Other.covers("changes"))
     c.skip("changes from a watch or another app in the background", "needs a real iPhone")
   }
 
@@ -501,6 +502,7 @@ enum StoreChecks {
   /// Facts the design rests on that one simulator cannot show.
   static func beyond(_ c: Checks) async throws {
     let why = "needs a real iPhone"
+    c.skip("totals of two apps", Other.covers("check"))
     c.skip("totals count a phone and a watch once", why)
     c.skip("no protected data while locked: `locked`", why)
     c.skip("a device policy: `restricted`", why)

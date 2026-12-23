@@ -56,6 +56,21 @@ enum Run {
     ]
   }
 
+  /// `-other <word>` in the first app, once the second one has written. Other.swift has the second's words.
+  private static let others: [String: [Group]] = [
+    "check": [
+      Group(name: "two apps: steps and energy") { try await OtherChecks.amounts($0) },
+      Group(name: "two apps: sleep") { try await OtherChecks.sleep($0) },
+      Group(name: "two apps: mindful minutes") { try await OtherChecks.mindful($0) },
+      Group(name: "two apps: food and workouts") { try await OtherChecks.records($0) },
+      Group(name: "two apps: deleting") { try await OtherChecks.deleting($0) },
+      Group(name: "two apps: changes, the first call") { try await OtherChecks.remember($0) },
+    ],
+    "changes": [Group(name: "two apps: changes, the next call") { try await OtherChecks.changes($0) }],
+    "partial": [Group(name: "two apps: partial access") { try await OtherChecks.partly($0) }],
+    "window": [Group(name: "two apps: a limited window") { try await OtherChecks.window($0) }],
+  ]
+
   // MARK: Ask
 
   /// Shows Apple's permission sheet. Answers with what to show as the status.
@@ -166,6 +181,21 @@ enum Run {
     for group in groups(tag: UUID().uuidString) { await finish(group, checks(group.name), report) }
     report.save(finished: true)
     if probes { await crash(checks, report) }
+    return "finished"
+  }
+
+  static func other(_ word: String, shown: @escaping @Sendable (Line) -> Void) async -> String {
+    if Other.isThisApp { return await Other.run(word) }
+    if word == "clean" { return await clean() }
+    guard let groups = others[word] else {
+      return "-other takes check, changes, partial, window or clean in this app"
+    }
+    if word == "check" {
+      do { try await Plain.clean() } catch { return "cleaning up failed: \(text(error))" }
+    }
+    let report = Report(shown: shown)
+    for group in groups { await finish(group, Checks(group: group.name) { report.add($0) }, report) }
+    report.save(finished: true)
     return "finished"
   }
 

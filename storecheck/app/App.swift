@@ -22,13 +22,23 @@ final class Model: ObservableObject {
     }
     // For a run without a tap, once permission was given.
     if UserDefaults.standard.bool(forKey: "run") { run() }
+    // The checks with a second app, see README.md: -other write
+    if let word = UserDefaults.standard.string(forKey: "other") {
+      start("other \(word)") { await Run.other(word, shown: $0) }
+    }
     // Asks for some types only, through the package: -ask "sleep steps". A comma starts a second
     // request as soon as the first has answered: -ask "sleep,steps"
+    // A plus sends both at once: -ask "sleep+steps"
     if let requests = UserDefaults.standard.string(forKey: "ask") {
       start("asking") { _ in
         var answers: [String] = []
         for words in requests.split(separator: ",") {
-          answers.append(await Run.ask(only: words.split(separator: " ").map(String.init)))
+          answers += await withTaskGroup(of: String.self) { group in
+            for part in words.split(separator: "+") {
+              group.addTask { await Run.ask(only: part.split(separator: " ").map(String.init)) }
+            }
+            return await group.reduce(into: []) { $0.append($1) }
+          }
         }
         return answers.joined(separator: " | ")
       }

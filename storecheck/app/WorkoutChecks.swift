@@ -110,9 +110,7 @@ enum WorkoutChecks {
       let all = [id, paused.workout.uuid.uuidString, old.uuid.uuidString]
       c.same("pages of one, \(order) first", ids, order == "oldest" ? all : all.reversed())
     }
-    c.skip(
-      "workout totals when only workouts may be read",
-      "an app always sees what it wrote itself, needs data from a second app")
+    c.skip("workout totals when only workouts may be read", Other.covers("partial"))
   }
 
   // MARK: Routes

@@ -102,7 +102,7 @@ enum RecordChecks {
       _ = try await health.sleep(
         AHSleepQuery(range: span("2025-03-01T00:00:00+01:00", "2025-04-02T00:00:00+02:00")))
     }
-    c.skip("two sources in one night", "one app is one source, needs a real iPhone with a watch")
+    c.skip("two sources in one night", Other.covers("check"))
 
     // The other way round.
     let start = at("2025-03-20T23:00:00+01:00")
@@ -326,8 +326,6 @@ enum RecordChecks {
           type: "food", start: ms(start), parts: [AHPart(type: "protein", value: 1, unit: "g")])
       ])
     }
-    c.skip(
-      "food when only some nutrients were asked for",
-      "an app always sees what it wrote itself, needs data from a second app")
+    c.skip("food when only some nutrients were asked for", Other.covers("partial"))
   }
 }
